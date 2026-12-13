@@ -1,0 +1,126 @@
+name: Appium Tests
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    name: Build Flutter Debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.44.8"
+          channel: "stable"
+          cache: true
+
+      - name: Build Debug APK
+        run: |
+          cd web_to_app
+          flutter pub get
+          flutter build apk --debug
+
+      - name: Upload Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug-apk
+          path: web_to_app/build/app/outputs/flutter-apk/app-debug.apk
+
+  appium-shard:
+    name: Appium Android Shard ${{ matrix.shard }}
+    needs: build-apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download Debug APK
+        uses: actions/download-artifact@v4
+        with:
+          name: app-debug-apk
+          path: web_to_app/build/app/outputs/flutter-apk
+
+      - name: Set up Node.js & Appium
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Appium and UiAutomator2 driver
+        run: |
+          npm install -g appium
+          appium driver install uiautomator2
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python Appium dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r tests/appium/requirements.txt
+
+      - name: Enable KVM for Android Emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm || true
+
+      - name: Run Appium tests on Android Emulator (Shard ${{ matrix.shard }})
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: |
+            mkdir -p reports
+            adb shell settings put secure show_ime_with_hard_keyboard 0 || true
+            appium --address 127.0.0.1 --port 4723 --relaxed-security > reports/appium_server_${{ matrix.shard }}.log 2>&1 &
+            APPIUM_PID=$!
+            for i in $(seq 1 30); do
+              if curl -sf http://127.0.0.1:4723/status >/dev/null; then
+                break
+              fi
+              sleep 1
+            done
+            set +e
+            SHARD_COUNT=6 SHARD_INDEX=${{ matrix.shard }} APK_PATH="$PWD/web_to_app/build/app/outputs/flutter-apk/app-debug.apk" pytest tests/appium --junitxml=reports/appium_junit_shard_${{ matrix.shard }}.xml -v
+            TEST_EXIT=$?
+            set -e
+            kill $APPIUM_PID || true
+            exit $TEST_EXIT
+
+      - name: Upload Appium shard results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: appium-results-shard-${{ matrix.shard }}
+          path: |
+            reports/appium_results_shard_${{ matrix.shard }}.json
+            reports/appium_junit_shard_${{ matrix.shard }}.xml
+            reports/appium_server_${{ matrix.shard }}.log

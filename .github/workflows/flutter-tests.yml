@@ -1,0 +1,53 @@
+name: Flutter Tests
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+jobs:
+  flutter:
+    name: Flutter Unit & Widget Tests (300+ tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.44.8"
+          channel: "stable"
+          cache: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Flutter packages & run tests
+        run: |
+          mkdir -p reports
+          cd web_to_app
+          flutter pub get
+          set +e
+          flutter test --machine > ../reports/flutter_machine.jsonl
+          FLT_EXIT=$?
+          set -e
+          cd ..
+          python scripts/parse_flutter_json.py reports/flutter_machine.jsonl reports
+          exit $FLT_EXIT
+
+      - name: Upload Flutter test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: flutter-results
+          path: |
+            reports/flutter_results.json
+            reports/flutter_junit.xml
+            reports/flutter_machine.jsonl

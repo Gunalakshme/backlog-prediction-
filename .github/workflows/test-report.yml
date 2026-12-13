@@ -1,0 +1,79 @@
+name: Test Report
+
+on:
+  workflow_run:
+    workflows:
+      - "Selenium Tests"
+      - "Appium Tests"
+      - "Flutter Tests"
+      - "Load Test"
+      - "Security Scan"
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: test-report-${{ github.event.workflow_run.head_sha || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  build-report:
+    name: Generate Excel Test Report
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install openpyxl
+        run: |
+          python -m pip install --upgrade pip
+          pip install openpyxl
+
+      - name: Collect workflow artifacts
+        id: collect
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          TARGET_HEAD_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ARTIFACTS_INPUT_DIR: artifacts_in
+        run: |
+          python scripts/collect_ci_artifacts.py
+
+      - name: Build Test_Report.xlsx
+        if: steps.collect.outputs.skip != 'true'
+        env:
+          ARTIFACTS_INPUT_DIR: artifacts_in
+          OUTPUT_XLSX: reports/Test_Report.xlsx
+        run: |
+          python scripts/generate_test_report.py
+
+      - name: Upload Test_Report.xlsx artifact
+        if: steps.collect.outputs.skip != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Test_Report.xlsx
+          path: reports/Test_Report.xlsx
+
+      - name: Commit reports/Test_Report.xlsx to main
+        if: steps.collect.outputs.skip != 'true' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.head_branch == 'main')
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase origin main || true
+          git add reports/Test_Report.xlsx reports/summary.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update CI Test_Report.xlsx [skip ci]"
+            git push origin HEAD:main
+          fi
