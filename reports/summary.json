@@ -1,10 +1,10 @@
 {
   "Selenium": {
     "total": 346,
-    "passed": 325,
-    "failed": 21,
+    "passed": 341,
+    "failed": 5,
     "skipped": 0,
-    "pass_pct": 93.93
+    "pass_pct": 98.55
   },
   "Appium": {
     "total": 0,
@@ -28,17 +28,17 @@
     "pass_pct": 100.0
   },
   "Security": {
-    "total": 186,
-    "passed": 65,
-    "failed": 121,
+    "total": 411,
+    "passed": 278,
+    "failed": 133,
     "skipped": 0,
-    "pass_pct": 34.95
+    "pass_pct": 67.64
   },
   "TOTAL": {
-    "total": 1187,
-    "passed": 1041,
-    "failed": 146,
+    "total": 1412,
+    "passed": 1270,
+    "failed": 142,
     "skipped": 0,
-    "pass_pct": 87.7
+    "pass_pct": 89.94
   }
 }
