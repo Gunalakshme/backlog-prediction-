@@ -74,7 +74,7 @@ def test_portal_main_heading(fresh_app):
 
 def test_portal_subtitle_visible(fresh_app):
     """Subtitle describes departmental backlog risk and study tracker."""
-    assert "Role-based Departmental Backlog Risk & Study Tracker" in fresh_app.page_source
+    assert "Role-based Departmental Backlog Risk & Study Tracker" in fresh_app.find_element(By.TAG_NAME, "body").text
 
 
 def test_portal_signin_tab_active_by_default(fresh_app):
@@ -139,7 +139,7 @@ def test_admin_login_variants(fresh_app, admin_user):
     WebDriverWait(fresh_app, 5).until(
         EC.presence_of_element_located((By.XPATH, "//h2[contains(., 'System Administrator Console')]"))
     )
-    assert "Signed in: System Administrator" in fresh_app.page_source
+    assert "Signed in: System Administrator" in fresh_app.find_element(By.TAG_NAME, "body").text
 
 
 @pytest.mark.parametrize("bad_pwd", ["", "wrong", "admin", "Admin123", "admin1234"])

@@ -76,8 +76,9 @@ def test_student_sees_department_subjects(fresh_app, username, password, expecte
     WebDriverWait(fresh_app, 10).until(
         EC.presence_of_element_located((By.XPATH, "//*[contains(., 'OVERALL RISK')]"))
     )
+    body_text = fresh_app.find_element(By.TAG_NAME, "body").text
     for subj in expected_subjects:
-        assert subj in fresh_app.page_source
+        assert subj in body_text
 
 
 def test_overall_risk_card_and_recharts_render(alice_predictor):
