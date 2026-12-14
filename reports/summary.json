@@ -1,17 +1,17 @@
 {
   "Selenium": {
     "total": 346,
-    "passed": 341,
-    "failed": 5,
-    "skipped": 0,
-    "pass_pct": 98.55
-  },
-  "Appium": {
-    "total": 0,
-    "passed": 0,
+    "passed": 346,
     "failed": 0,
     "skipped": 0,
-    "pass_pct": 0.0
+    "pass_pct": 100.0
+  },
+  "Appium": {
+    "total": 306,
+    "passed": 162,
+    "failed": 144,
+    "skipped": 0,
+    "pass_pct": 52.94
   },
   "Flutter": {
     "total": 335,
@@ -35,10 +35,10 @@
     "pass_pct": 67.64
   },
   "TOTAL": {
-    "total": 1412,
-    "passed": 1270,
-    "failed": 142,
+    "total": 1718,
+    "passed": 1437,
+    "failed": 281,
     "skipped": 0,
-    "pass_pct": 89.94
+    "pass_pct": 83.64
   }
 }
