@@ -8,10 +8,10 @@
   },
   "Appium": {
     "total": 306,
-    "passed": 162,
-    "failed": 144,
+    "passed": 303,
+    "failed": 3,
     "skipped": 0,
-    "pass_pct": 52.94
+    "pass_pct": 99.02
   },
   "Flutter": {
     "total": 335,
@@ -36,9 +36,9 @@
   },
   "TOTAL": {
     "total": 1718,
-    "passed": 1437,
-    "failed": 281,
+    "passed": 1578,
+    "failed": 140,
     "skipped": 0,
-    "pass_pct": 83.64
+    "pass_pct": 91.85
   }
 }
