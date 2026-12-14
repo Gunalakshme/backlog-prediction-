@@ -93,10 +93,16 @@ def click_by_text(driver, text_fragment, exact=True, timeout=10):
     deadline = time.time() + timeout
     while time.time() < deadline:
         els = find_text_node(driver, text_fragment, exact=exact)
-        for el in els:
-            if el.is_displayed():
-                el.click()
-                return el
+        visible = [e for e in els if e.is_displayed()]
+        clickable = [
+            e for e in visible
+            if e.get_attribute("clickable") == "true"
+            or "Button" in (e.get_attribute("className") or "")
+        ]
+        target_list = clickable if clickable else visible
+        if target_list:
+            target_list[-1].click()
+            return target_list[-1]
         scroll_down_once(driver)
         time.sleep(0.2)
     raise AssertionError(f"Could not find clickable element with text: {text_fragment}")
