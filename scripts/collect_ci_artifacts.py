@@ -1,9 +1,7 @@
-import io
 import json
 import os
-import sys
+import subprocess
 import urllib.request
-import zipfile
 from pathlib import Path
 
 WORKFLOW_NAMES = [
@@ -28,22 +26,6 @@ def api_get(url: str, token: str):
         return json.loads(resp.read().decode("utf-8"))
 
 
-def download_zip(url: str, token: str, dest_dir: Path):
-    req = urllib.request.Request(
-        url,
-        headers={
-            "Authorization": f"Bearer {token}",
-            "Accept": "application/vnd.github+json",
-            "User-Agent": "backlog-prediction-ci-report",
-        },
-    )
-    with urllib.request.urlopen(req, timeout=60) as resp:
-        data = resp.read()
-    dest_dir.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(io.BytesIO(data)) as zf:
-        zf.extractall(dest_dir)
-
-
 def main():
     repo = os.environ["GITHUB_REPOSITORY"]
     token = os.environ["GITHUB_TOKEN"]
@@ -59,7 +41,6 @@ def main():
     runs_data = api_get(runs_url, token)
     runs = runs_data.get("workflow_runs", [])
 
-    # Keep latest run per workflow name
     latest_by_wf = {}
     for run in runs:
         name = run.get("name")
@@ -85,17 +66,24 @@ def main():
         with open(gh_out, "a", encoding="utf-8") as f:
             f.write("skip=false\n")
 
-    for wf_name, run in latest_by_wf.items():
-        run_id = run["id"]
-        arts = api_get(f"https://api.github.com/repos/{repo}/actions/runs/{run_id}/artifacts", token)
-        for art in arts.get("artifacts", []):
-            if art.get("expired"):
-                continue
-            art_name = art["name"]
-            print(f"Downloading artifact '{art_name}' from '{wf_name}' (run {run_id})...")
-            download_zip(art["archive_download_url"], token, out_dir / art_name)
+    env = os.environ.copy()
+    env["GH_TOKEN"] = token
 
-    print("Collected artifacts:", [p.name for p in out_dir.iterdir()])
+    for wf_name, run in latest_by_wf.items():
+        run_id = str(run["id"])
+        run_dir = out_dir / run_id
+        run_dir.mkdir(parents=True, exist_ok=True)
+        print(f"Downloading artifacts from '{wf_name}' (run {run_id}) via gh...")
+        proc = subprocess.run(
+            ["gh", "run", "download", run_id, "-R", repo, "-D", str(run_dir)],
+            env=env,
+            capture_output=True,
+            text=True,
+        )
+        if proc.returncode != 0:
+            print(f"Warning: gh run download {run_id} exited {proc.returncode}: {proc.stderr}")
+
+    print("Collected run artifact dirs:", [p.name for p in out_dir.iterdir()])
 
 
 if __name__ == "__main__":

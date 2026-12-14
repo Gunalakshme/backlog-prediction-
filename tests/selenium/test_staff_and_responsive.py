@@ -132,8 +132,9 @@ def test_staff_curriculum_manager_opens(seeded_app):
     """Curriculum & Syllabus Manager tab renders department courses."""
     login_as(seeded_app, "sarah_cse", "password123")
     seeded_app.find_element(By.XPATH, "//button[contains(., 'Curriculum & Syllabus Manager')]").click()
-    assert "Master Subjects & Syllabus Checklist (CSE)" in seeded_app.page_source
-    assert "Data Structures" in seeded_app.page_source
+    body_text = seeded_app.find_element(By.TAG_NAME, "body").text
+    assert "Master Subjects & Syllabus Checklist (CSE)" in body_text
+    assert "Data Structures" in body_text
 
 
 def test_staff_add_and_delete_course(seeded_app):

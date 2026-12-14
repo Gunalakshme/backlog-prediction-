@@ -30,6 +30,12 @@ jobs:
           channel: "stable"
           cache: true
 
+      - name: Ensure Android NDK 28.2.13676358 is installed
+        run: |
+          rm -rf "$ANDROID_HOME/ndk/28.2.13676358" || true
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;28.2.13676358"
+
       - name: Build Debug APK
         run: |
           cd web_to_app

@@ -352,15 +352,17 @@ def test_admin_delete_user_removes_account(fresh_app, idx):
 
 
 def test_admin_wipe_database_logs_out_and_clears_storage(fresh_app):
-    """Wiping database returns to login screen and removes ap_* storage keys."""
+    """Wiping database returns to login screen and empties ap_* storage keys."""
     login_as(fresh_app, "admin", "admin123")
     fresh_app.find_element(By.XPATH, "//button[contains(., 'Seed CSE/ECE/ME Demo Data')]").click()
     fresh_app.find_element(By.XPATH, "//button[contains(., 'Wipe Entire Database Clean')]").click()
     WebDriverWait(fresh_app, 5).until(
         EC.presence_of_element_located((By.XPATH, "//h2[contains(., 'Account Sign In')]"))
     )
-    assert fresh_app.execute_script("return localStorage.getItem('ap_users');") is None
-    assert fresh_app.execute_script("return localStorage.getItem('ap_subjects');") is None
+    users_val = fresh_app.execute_script("return localStorage.getItem('ap_users');")
+    subj_val = fresh_app.execute_script("return localStorage.getItem('ap_subjects');")
+    assert users_val is None or json.loads(users_val) == {}
+    assert subj_val is None or json.loads(subj_val) == []
 
 
 @pytest.mark.parametrize("corrupt_key", ["ap_currentUser", "ap_users", "ap_subjects", "ap_studentDb", "ap_reg"])

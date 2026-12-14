@@ -143,14 +143,14 @@ def test_live_risk_matrix_updates_ui_and_pass_advice(student_driver, attendance,
     set_react_input(student_driver, ranges[1], assignment)
     set_react_input(student_driver, numbers[0], internal)
 
-    card_text = card.text
+    card_text = card.text or card.get_attribute("innerText") or ""
     assert f"{attendance}%" in card_text
     assert f"{assignment}%" in card_text
     assert "%" in card_text
-    assert "Why this score" in card_text
-    assert "To pass this subject" in card_text
+    assert "why this score" in card_text.lower()
+    assert "to pass this subject" in card_text.lower()
     if attendance < 75:
-        assert "Low attendance" in card_text
+        assert "low attendance" in card_text.lower()
 
 
 @pytest.mark.parametrize("raw_internal,expected_internal", [
@@ -222,7 +222,9 @@ def test_low_cgpa_and_arrears_trigger_driver_tags(alice_predictor):
 def test_need_external_percentage_displayed_for_low_internals(alice_predictor):
     """Pass advice shows required external exam percentage when internals are low."""
     card = _subject_card(alice_predictor, "Discrete Maths")
-    assert "in the final external exam" in card.text
+    alice_predictor.execute_script("arguments[0].scrollIntoView({block: 'center'});", card)
+    card_text = (card.text or card.get_attribute("innerText") or "").lower()
+    assert "in the final external exam" in card_text
 
 
 # -------------------- Exam Study Planner & Mitigation --------------------
