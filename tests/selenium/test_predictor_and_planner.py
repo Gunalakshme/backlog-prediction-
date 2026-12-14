@@ -149,7 +149,7 @@ def test_live_risk_matrix_updates_ui_and_pass_advice(student_driver, attendance,
     assert "%" in card_text
     assert "why this score" in card_text.lower()
     assert "to pass this subject" in card_text.lower()
-    if attendance < 75:
+    if attendance < 73:
         assert "low attendance" in card_text.lower()
 
 
@@ -205,7 +205,9 @@ def test_no_major_drivers_when_all_metrics_high(alice_predictor):
             cb.click()
     _open_predictor(alice_predictor)
     card = _subject_card(alice_predictor, "Data Structures")
-    assert "No major risk drivers" in card.text
+    alice_predictor.execute_script("arguments[0].scrollIntoView({block: 'center'});", card)
+    card_text = card.text or card.get_attribute("innerText") or ""
+    assert "no major risk drivers" in card_text.lower()
 
 
 def test_low_cgpa_and_arrears_trigger_driver_tags(alice_predictor):

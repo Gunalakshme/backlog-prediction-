@@ -134,7 +134,8 @@ def test_staff_curriculum_manager_opens(seeded_app):
     seeded_app.find_element(By.XPATH, "//button[contains(., 'Curriculum & Syllabus Manager')]").click()
     body_text = seeded_app.find_element(By.TAG_NAME, "body").text
     assert "Master Subjects & Syllabus Checklist (CSE)" in body_text
-    assert "Data Structures" in body_text
+    titles = [el.get_attribute("value") for el in seeded_app.find_elements(By.XPATH, "//label[contains(., 'Course Title')]/following-sibling::input")]
+    assert "Data Structures" in titles
 
 
 def test_staff_add_and_delete_course(seeded_app):
@@ -223,7 +224,10 @@ def test_responsive_login_portal(fresh_app, vp_name, width, height):
     """Login portal renders without horizontal overflow across viewport sizes."""
     fresh_app.set_window_size(width, height)
     assert _no_horizontal_overflow(fresh_app)
-    assert fresh_app.find_element(By.XPATH, "//button[contains(., 'Login to Console')]").is_displayed()
+    btn = WebDriverWait(fresh_app, 5).until(
+        EC.visibility_of_element_located((By.XPATH, "//button[contains(., 'Login to Console')]"))
+    )
+    assert btn.is_displayed()
     _assert_no_severe_console_errors(fresh_app)
 
 
@@ -233,7 +237,10 @@ def test_responsive_register_portal(fresh_app, vp_name, width, height):
     fresh_app.set_window_size(width, height)
     fresh_app.find_element(By.XPATH, "//button[normalize-space()='Create Account']").click()
     assert _no_horizontal_overflow(fresh_app)
-    assert fresh_app.find_element(By.XPATH, "//button[contains(., 'Create Account & Login')]").is_displayed()
+    btn = WebDriverWait(fresh_app, 5).until(
+        EC.visibility_of_element_located((By.XPATH, "//button[contains(., 'Create Account & Login')]"))
+    )
+    assert btn.is_displayed()
 
 
 @pytest.mark.parametrize("vp_name,width,height", VIEWPORTS)
@@ -245,7 +252,10 @@ def test_responsive_admin_console(fresh_app, vp_name, width, height):
     )
     fresh_app.set_window_size(width, height)
     assert _no_horizontal_overflow(fresh_app)
-    assert fresh_app.find_element(By.XPATH, "//button[contains(., 'Seed CSE/ECE/ME Demo Data')]").is_displayed()
+    btn = WebDriverWait(fresh_app, 5).until(
+        EC.visibility_of_element_located((By.XPATH, "//button[contains(., 'Seed CSE/ECE/ME Demo Data')]"))
+    )
+    assert btn.is_displayed()
 
 
 @pytest.mark.parametrize("vp_name,width,height", VIEWPORTS)

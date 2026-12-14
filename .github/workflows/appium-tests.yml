@@ -103,23 +103,9 @@ jobs:
           profile: pixel_6
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: |
-            mkdir -p reports
-            adb shell settings put secure show_ime_with_hard_keyboard 0 || true
-            appium --address 127.0.0.1 --port 4723 --relaxed-security > reports/appium_server_${{ matrix.shard }}.log 2>&1 &
-            APPIUM_PID=$!
-            for i in $(seq 1 30); do
-              if curl -sf http://127.0.0.1:4723/status >/dev/null; then
-                break
-              fi
-              sleep 1
-            done
-            set +e
-            SHARD_COUNT=6 SHARD_INDEX=${{ matrix.shard }} APK_PATH="$PWD/web_to_app/build/app/outputs/flutter-apk/app-debug.apk" pytest tests/appium --junitxml=reports/appium_junit_shard_${{ matrix.shard }}.xml -v
-            TEST_EXIT=$?
-            set -e
-            kill $APPIUM_PID || true
-            exit $TEST_EXIT
+          script: sed -i 's/\r$//' scripts/run_appium_shard.sh && bash scripts/run_appium_shard.sh
+        env:
+          SHARD_INDEX: ${{ matrix.shard }}
 
       - name: Upload Appium shard results
         if: always()

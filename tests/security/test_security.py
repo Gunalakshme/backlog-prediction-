@@ -17,8 +17,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 REPORTS_DIR = REPO_ROOT / "reports"
 APP_URL = os.environ.get("APP_URL", "http://127.0.0.1:4173")
 
-def _record_meta(item, meta):
-    item._sec_meta = meta
+def _build_driver():
     options = Options()
     options.add_argument("--headless=new")
     options.add_argument("--no-sandbox")
@@ -73,7 +72,8 @@ def clean_sec_browser(sec_browser, sec_url):
     return sec_browser
 
 
-def _build_driver():
+def _record_meta(item, meta):
+    item._sec_meta = meta
 
 
 # -------------------- 1. HTTP Security Headers & Transport (14 checks) --------------------
