@@ -1,0 +1,44 @@
+{
+  "Selenium": {
+    "total": 346,
+    "passed": 325,
+    "failed": 21,
+    "skipped": 0,
+    "pass_pct": 93.93
+  },
+  "Appium": {
+    "total": 0,
+    "passed": 0,
+    "failed": 0,
+    "skipped": 0,
+    "pass_pct": 0.0
+  },
+  "Flutter": {
+    "total": 335,
+    "passed": 331,
+    "failed": 4,
+    "skipped": 0,
+    "pass_pct": 98.81
+  },
+  "Load Test": {
+    "total": 320,
+    "passed": 320,
+    "failed": 0,
+    "skipped": 0,
+    "pass_pct": 100.0
+  },
+  "Security": {
+    "total": 186,
+    "passed": 65,
+    "failed": 121,
+    "skipped": 0,
+    "pass_pct": 34.95
+  },
+  "TOTAL": {
+    "total": 1187,
+    "passed": 1041,
+    "failed": 146,
+    "skipped": 0,
+    "pass_pct": 87.7
+  }
+}
